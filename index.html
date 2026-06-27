@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>나만의 비밀 레시피 연금술사</title>
+    <style>
+        /* 기본 스타일 리셋 및 폰트 설정 */
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap');
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Noto Sans KR', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4e8f0 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        /* 메인 컨테이너 디자인 */
+        .container {
+            background-color: #ffffff;
+            border-radius: 24px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+            width: 100%;
+            max-width: 480px;
+            padding: 35px 25px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        h1 {
+            color: #2c3e50;
+            font-size: 24px;
+            margin-bottom: 8px;
+            font-weight: 700;
+        }
+
+        .subtitle {
+            color: #7f8c8d;
+            font-size: 14px;
+            margin-bottom: 30px;
+        }
+
+        /* 입력 영역 스타일 */
+        .input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        input[type="text"] {
+            flex: 1;
+            padding: 14px 18px;
+            border: 2px solid #e2e8f0;
+            border-radius: 14px;
+            font-size: 15px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        input[type="text"]:focus {
+            border-color: #3498db;
+        }
+
+        button {
+            border: none;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .btn-add {
+            background-color: #3498db;
+            color: white;
+            padding: 0 20px;
+            border-radius: 14px;
+            font-size: 15px;
+        }
+
+        .btn-add:hover {
+            background-color: #2980b9;
+        }
+
+        /* 등록된 음식 칩(Chip) 리스트 */
+        .food-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            min-height: 38px;
+            margin-bottom: 25px;
+            justify-content: center;
+        }
+
+        .tag {
+            background-color: #edf2f7;
+            color: #4a5568;
+            padding: 6px 14px;
+            border-radius: 50px;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .tag .remove-btn {
+            color: #a0aec0;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .tag .remove-btn:hover {
+            color: #e53e3e;
+        }
+
+        /* 메인 액션 버튼 */
+        .btn-mix {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            width: 100%;
+            padding: 16px;
+            border-radius: 16px;
+            font-size: 16px;
+            font-weight: 700;
+            box-shadow: 0 4px 15px rgba(118, 75, 162, 0.3);
+            margin-bottom: 25px;
+        }
+
+        .btn-mix:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(118, 75, 162, 0.4);
+        }
+
+        .btn-mix:disabled {
+            background: #cbd5e0;
+            box-shadow: none;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* 로딩 애니메이션 */
+        .loader {
+            display: none;
+            margin: 20px auto;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #764ba2;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+        }
+
+        /* 결과 창 스타일 */
+        .result-card {
+            display: none;
+            background: #f8fafc;
+            border: 2px dashed #cbd5e0;
+            border-radius: 18px;
+            padding: 20px;
+            margin-top: 10px;
+            animation: slideUp 0.4s ease;
+        }
+
+        .result-title {
+            font-size: 13px;
+            color: #a0aec0;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 5px;
+        }
+
+        .menu-name {
+            color: #6b46c1;
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+
+        .menu-desc {
+            color: #4a5568;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        /* 애니메이션 정의 */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>푸드 연금술 레시피</h1>
+        <p class="subtitle">좋아하는 음식을 2~3개 입력해 보세요!</p>
+
+        <div class="input-group">
+            <input type="text" id="foodInput" placeholder="예: 떡볶이, 삼겹살, 민트초코" maxlength="12">
+            <button class="btn-add" id="addBtn">추가</button>
+        </div>
+
+        <div class="food-tags" id="tagContainer"></div>
+
+        <button class="btn-mix" id="mixBtn" disabled>환상의 조합 찾기</button>
+
+        <div class="loader" id="loader"></div>
+
+        <div class="result-card" id="resultCard">
+            <p class="result-title">✨ 세상에 없던 새로운 맛 탄생 ✨</p>
+            <h2 class="menu-name" id="resName">마라 크림 족발 짜장</h2>
+            <p class="menu-desc" id="resDesc">이 조합은 입안에서 몰아치는 폭풍 같은 감동을 선사합니다.</p>
+        </div>
+    </div>
+
+    <script>
+        // 상태 관리 변수
+        const foods = [];
+
+        // DOM 요소 가져오기
+        const foodInput = document.getElementById('foodInput');
+        const addBtn = document.getElementById('addBtn');
+        const tagContainer = document.getElementById('tagContainer');
+        const mixBtn = document.getElementById('mixBtn');
+        const loader = document.getElementById('loader');
+        const resultCard = document.getElementById('resultCard');
+        const resName = document.getElementById('resName');
+        const resDesc = document.getElementById('resDesc');
+
+        // 음식명 단어 조합을 위한 화려한 수식어구 리스트
+        const prefixes = ["우주 최고의", "단짠의 혁명,", "한 입 대폭발", "악마의 유혹,", "미슐랭 가이드가 탐낼", "폭신폭신 감성", "방구석 미식가의"];
+        const suffixes = ["크런치", "퐁듀", "치즈 범벅", "시크릿 밤", "스파이시 가든", "하모니", "플레이크"];
+        
+        const descriptions = [
+            "첫 맛은 강렬하지만 끝 맛은 부드러운 반전 매력을 선사합니다. 한 번 먹으면 멈출 수 없는 중독성을 자랑합니다.",
+            "서로 전혀 어울릴 것 같지 않던 재료들이 입안에서 완벽한 오케스트라 화음을 만들어냅니다. SNS 인증샷 필수!",
+            "피로가 단번에 날아가는 극강의 시너지를 발휘합니다. 지친 하루 끝에 나에게 주는 최고의 선물 같은 맛입니다.",
+            "바삭함과 촉촉함이 동시에 공존하는 기적의 식감! 한 입 먹는 순간 미식의 신세계가 펼쳐집니다."
+        ];
+
+        // 음식 추가 함수
+        function addFood() {
+            const value = foodInput.value.trim();
+            
+            if (!value) return;
+            if (foods.includes(value)) {
+                alert('이미 추가된 음식입니다!');
+                return;
+            }
+            if (foods.length >= 3) {
+                alert('음식은 최대 3개까지만 조합할 수 있습니다.');
+                return;
+            }
+
+            foods.push(value);
+            renderTags();
+            foodInput.value = '';
+            foodInput.focus();
+            updateMixButtonState();
+        }
+
+        // 태그(칩) 렌더링 함수
+        function renderTags() {
+            tagContainer.innerHTML = '';
+            foods.forEach((food, index) => {
+                const tag = document.createElement('div');
+                tag.className = 'tag';
+                tag.innerHTML = `
+                    ${food}
+                    <span class="remove-btn" onclick="removeFood(${index})">&times;</span>
+                `;
+                tagContainer.appendChild(tag);
+            });
+        }
+
+        // 음식 삭제 함수
+        window.removeFood = function(index) {
+            foods.splice(index, 1);
+            renderTags();
+            updateMixButtonState();
+            resultCard.style.display = 'none';
+        }
+
+        // 조합하기 버튼 활성화 체크
+        function updateMixButtonState() {
+            if (foods.length >= 2) {
+                mixBtn.disabled = false;
+            } else {
+                mixBtn.disabled = true;
+            }
+        }
+
+        // 연금술 실행 함수 (조합 기능)
+        function mixIngredients() {
+            // 로딩 애니메이션 노출
+            resultCard.style.display = 'none';
+            loader.style.display = 'block';
+
+            setTimeout(() => {
+                loader.style.display = 'none';
+
+                // 음식명 글자 추출 및 조합 알고리즘
+                const randomPrefix = prefixes[Math.floor(Math.random() * prefixes.length)];
+                const randomSuffix = suffixes[Math.floor(Math.random() * suffixes.length)];
+                const randomDesc = descriptions[Math.floor(Math.random() * descriptions.length)];
+
+                // 입력된 음식들의 앞글자나 핵심 단어를 결합
+                let coreName = "";
+                if (foods.length === 2) {
+                    coreName = foods[0].substring(0, Math.ceil(foods[0].length / 2)) + foods[1].substring(Math.floor(foods[1].length / 2));
+                } else if (foods.length === 3) {
+                    coreName = foods[0].charAt(0) + foods[1].charAt(0) + foods[2];
+                }
+
+                // UI에 결과 업데이트
+                resName.innerText = `"${randomPrefix} ${coreName} ${randomSuffix}"`;
+                resDesc.innerText = `[${foods.join(' + ')}]의 조합! ${randomDesc}`;
+                
+                resultCard.style.display = 'block';
+            }, 1200); // 1.2초 뒤 결과 오픈 (몰입감 유도)
+        }
+
+        // 이벤트 리스너 등록
+        addBtn.addEventListener('click', addFood);
+        foodInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') addFood();
+        });
+        mixBtn.addEventListener('click', mixIngredients);
+    </script>
+</body>
+</html>
